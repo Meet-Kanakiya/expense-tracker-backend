@@ -104,7 +104,7 @@ app.post("/api/login", async (req, res) => {
     user.otpExpiry = Date.now() + 5 * 60 * 1000;
     await user.save();
 
-    console.log("OTP:", otp);
+    // console.log("OTP:", otp);
 
     // 🔹 Safe Email Sending
     try {
@@ -141,7 +141,12 @@ app.post("/api/verify-otp", async (req, res) => {
     { expiresIn: "1d" }
   );
 
-  res.json({ token });
+  res.json({
+    token,
+    user: {
+      name: user.name,
+    },
+  });
 });
 
 //=============== Forget Password ===========
