@@ -168,6 +168,7 @@ app.post("/api/forgot-password", async (req, res) => {
   res.json({ message: "OTP sent to email" });
 });
 
+
 //================== Forget pass Verify otp ===
 app.post("/api/verify-forgot-otp", async (req, res) => {
   const { email, otp } = req.body;
@@ -178,9 +179,7 @@ app.post("/api/verify-forgot-otp", async (req, res) => {
     return res.status(400).json({ message: "Invalid or expired OTP" });
   }
 
-  // ✅ OTP verified → remove it
-  user.otp = null;
-  user.otpExpiry = null;
+  user.isOtpVerified = true;
   await user.save();
 
   res.json({ message: "OTP verified" });
@@ -196,8 +195,10 @@ app.post("/api/reset-password", async (req, res) => {
     if (!user)
       return res.status(404).json({ message: "User not found" });
 
-    if (!user.otp || user.otpExpiry < Date.now()) {
-      return res.status(400).json({ message: "OTP verification required" });
+    if (!user.isOtpVerified) {
+      return res.status(400).json({
+        message: "OTP verification required",
+      });
     }
 
     const passwordRegex =
@@ -215,6 +216,7 @@ app.post("/api/reset-password", async (req, res) => {
     user.password = hashed;
     user.otp = null;
     user.otpExpiry = null;
+    user.isOtpVerified = false;
     await user.save();
 
     res.json({ message: "Password reset successful" });

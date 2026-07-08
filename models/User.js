@@ -15,7 +15,11 @@ const userSchema = new mongoose.Schema({
   budget: {
     type: Number,
     default: 0
-  }
+  },
+   isOtpVerified: {
+    type: Boolean,
+    default: false,
+  },
 }, { timestamps: true });
 
 module.exports = mongoose.model("User", userSchema);
